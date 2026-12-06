@@ -44,3 +44,29 @@ def test_aggregate_dataframe_calculates_session_and_metric_summaries():
     assert result.loc[0, "avg_energy_kwh"] == 15.0
     assert result.loc[0, "avg_duration_min"] == 30.0
     assert result.loc[0, "total_revenue_eur"] == 8.0
+
+
+def test_clean_dataframe_rejects_colliding_column_aliases():
+    source = pd.DataFrame({
+        "event_time": ["2026-01-01"],
+        "timestamp": ["2026-01-02"],
+        "session_id": ["s"],
+        "station_id": ["st"],
+        "city": ["Hamburg"],
+    })
+    with pytest.raises(ValueError, match="Duplicate columns after normalization: event_time"):
+        clean_dataframe(source)
+
+
+def test_aggregate_dataframe_preserves_missing_revenue_as_missing():
+    frame = pd.DataFrame({
+        "event_date": ["2026-01-01", "2026-01-01"],
+        "city": ["Hamburg", "Hamburg"],
+        "station_id": ["st-1", "st-1"],
+        "session_id": ["s-1", "s-2"],
+        "energy_kwh": [10.0, 20.0],
+        "duration_min": [20.0, 40.0],
+        "price_eur": [float("nan"), float("nan")],
+    })
+    result = aggregate_dataframe(frame)
+    assert pd.isna(result.loc[0, "total_revenue_eur"])
