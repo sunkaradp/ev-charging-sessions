@@ -19,6 +19,9 @@ def clean_dataframe(frame: pd.DataFrame) -> pd.DataFrame:
     result = frame.copy()
     result.columns = [str(column).strip().lower() for column in result.columns]
     result = result.rename(columns=COLUMN_ALIASES)
+    duplicated = result.columns[result.columns.duplicated()].unique().tolist()
+    if duplicated:
+        raise ValueError(f"Duplicate columns after normalization: {', '.join(duplicated)}")
     missing = [column for column in REQUIRED_COLUMNS if column not in result.columns]
     if missing:
         raise ValueError(f"Missing required columns: {', '.join(missing)}")
@@ -46,7 +49,8 @@ def aggregate_dataframe(frame: pd.DataFrame) -> pd.DataFrame:
             unique_sessions=("session_id", "nunique"),
             avg_energy_kwh=("energy_kwh", "mean"),
             avg_duration_min=("duration_min", "mean"),
-            total_revenue_eur=("price_eur", "sum"),
+            # Preserve unknown revenue when every source price is missing.
+            total_revenue_eur=("price_eur", lambda values: values.sum(min_count=1)),
         )
         .reset_index()
     )
