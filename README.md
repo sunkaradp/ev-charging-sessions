@@ -1,5 +1,8 @@
 # EV Charging Sessions
 
+[![Python CI](https://github.com/sunkaradp/ev-charging-sessions/actions/workflows/python-ci.yml/badge.svg?branch=main)](https://github.com/sunkaradp/ev-charging-sessions/actions/workflows/python-ci.yml)
+
+A collaborative Python data-pipeline project for synthetic electric-vehicle charging-session data. The repository contains a local Kafka producer/consumer path and an Airflow batch workflow. It is an engineering project, not a deployed production analytics service.
 A collaborative Python data-pipeline project for synthetic electric-vehicle charging-session data. The repository contains a local Kafka producer/consumer path and an Airflow batch workflow. It is an engineering project, not a deployed production analytics service.
 
 ## Implemented pipeline
